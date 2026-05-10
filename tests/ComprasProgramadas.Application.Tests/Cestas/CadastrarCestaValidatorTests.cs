@@ -1,6 +1,5 @@
 using ComprasProgramadas.Application.Cestas.Commands.CadastrarCesta;
 using FluentAssertions;
-using FluentValidation.TestHelper;
 using Xunit;
 
 namespace ComprasProgramadas.Application.Tests.Cestas;
@@ -21,16 +20,21 @@ public sealed class CadastrarCestaValidatorTests
     [Fact]
     public void Validar_ComCestaValida_NaoDeveRetornarErros()
     {
-        var result = _validator.TestValidate(CestaValida());
-        result.ShouldNotHaveAnyValidationErrors();
+        var result = _validator.Validate(CestaValida());
+
+        result.IsValid.Should().BeTrue();
+        result.Errors.Should().BeEmpty();
     }
 
     [Fact]
     public void Validar_ComNomeVazio_DeveRetornarErro()
     {
         var command = CestaValida() with { Nome = "" };
-        var result = _validator.TestValidate(command);
-        result.ShouldHaveValidationErrorFor(x => x.Nome);
+
+        var result = _validator.Validate(command);
+
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(e => e.PropertyName == "Nome");
     }
 
     [Fact]
@@ -38,8 +42,11 @@ public sealed class CadastrarCestaValidatorTests
     {
         var itens = CestaValida().Itens.Take(4).ToList();
         var command = new CadastrarCestaCommand("Top Five", itens);
-        var result = _validator.TestValidate(command);
-        result.ShouldHaveValidationErrorFor(x => x.Itens);
+
+        var result = _validator.Validate(command);
+
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(e => e.PropertyName == "Itens");
     }
 
     [Fact]
@@ -54,7 +61,10 @@ public sealed class CadastrarCestaValidatorTests
             new("WEGE3", 15m)
         };
         var command = new CadastrarCestaCommand("Top Five", itens);
-        var result = _validator.TestValidate(command);
-        result.ShouldHaveValidationErrorFor(x => x.Itens);
+
+        var result = _validator.Validate(command);
+
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(e => e.PropertyName == "Itens");
     }
 }
