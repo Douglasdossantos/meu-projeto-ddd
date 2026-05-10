@@ -43,7 +43,6 @@ builder.Services.AddSwaggerGen(c =>
                       "Gerencia adesões de clientes, cesta de recomendação, motor de compra automático e rebalanceamento.",
         Contact = new OpenApiContact { Name = "Itaú Corretora - Engenharia de Software" }
     });
-    c.EnableAnnotations();
 
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
